@@ -1,19 +1,21 @@
 # Cymate GTM Pipeline (Claude Code)
 
+GitHub: `cymateagency/specialist-cold-email-campaign-builder` (renamed from `campaignBuilder` on Nov 30, 2026; the cold email campaign builder specialist).
+
 From client onboarding to a draft Smartlead campaign, without Clay, in four stages that can each be run and changed on their own.
 
 | Stage | What it does | Ask Claude |
 |---|---|---|
-| 1 Onboarding | Reads the onboarding form, onboarding call, PMF matrix, or a typed description; writes the client context and ICP brief; the CSM picks the group and offer | "onboard Clear-Tech" |
-| 2 Lead list | Builds the AI Ark search (reviewed in the AI Ark app), pulls, cleans (dedupe, gateways, off-target), finds and verifies emails | "build the list for Clear-Tech G1" |
-| 3 Copy | Picks the framework from the context, writes the brief, generates each lead's email with the Octave template agents, checks it, CSM approves 5+ examples, client approves (feedback rounds) | "write the copy for Clear-Tech" |
+| 1 Onboarding | Reads the onboarding form, onboarding call, PMF matrix, or a typed description; writes the client context and ICP brief; the CSM picks the group and offer | "onboard Acme" |
+| 2 Lead list | Builds the AI Ark search (reviewed in the AI Ark app), pulls, cleans (dedupe, gateways, off-target), finds and verifies emails | "build the list for Acme G1" |
+| 3 Copy | Picks the framework from the context, writes the brief, generates each lead's email with the Octave template agents, checks it, CSM approves 5+ examples, client approves (feedback rounds) | "write the copy for Acme" |
 | 4 Campaign | Exports the approved copy for the `campaign-builder` skill (Cymate's Smartlead SOP builder, by Jairo), which builds the DRAFT with its goal subsequence and runs the SOP checklist | "build the Smartlead campaign" |
 
-Or "build a campaign for Clear-Tech" to go through all four. Claude stops at every gate.
+Or "build a campaign for Acme" to go through all four. Claude stops at every gate.
 
 ## Setup (once per machine)
 
-1. Install Claude Code, clone this repo and open it: `git clone https://github.com/cymateagency/campaignBuilder.git`, then `cd campaignBuilder` and `claude`
+1. Install Claude Code, clone this repo and open it: `git clone https://github.com/cymateagency/specialist-cold-email-campaign-builder.git`, then `cd specialist-cold-email-campaign-builder` and `claude`
 2. Python 3.10+ (standard library only). Commands use `python`; on macOS/Linux use `python3` if `python` is missing. On Windows `python3` opens the Microsoft Store: use `python`.
 3. Airtable token with `data.records:read` on the Cymate base. Every other key is read from Airtable.
    - Windows (PowerShell, once): `setx AIRTABLE_TOKEN "pat..."`, then restart the terminal and Claude Code.
@@ -43,9 +45,14 @@ stages/4-campaign/              export_for_builder.py (inputs for the campaign-b
 .claude/skills/                 one skill per stage + campaign-pipeline (all stages)
 tests/test_offline.py           whole-pipeline simulation
 runs/                           per-campaign working files (git-ignored: contacts and copy stay local)
+clients/                        one folder per client: brand, standing requests, request log, approved examples (clients/README.md)
 ```
 
 ## Working on it together (GitHub)
 
 `runs/`, `.cache/` and any `.env` are git-ignored, so no contact data or keys go to GitHub.
 Pull before you start (`git pull`), commit small changes per stage with a message that names the stage (`copy: ...`), push, and run the offline test before pushing.
+
+## Client folders and the logging rule
+
+**Client logging is OFF here while this repo is public:** save private client facts in the client's folder in the matching private specialist repo (`specialist-ai-search` or `specialist-video-editing`), or hold them and flag them to Wesley. Once it is private: when a team member in Slack gives client-specific info or a special request (brand, tone, offers to avoid, list rules), save it in `clients/<slug>/` (copy `clients/_template/` for a new client), add a dated entry to its `REQUESTS.md` (who asked, where, what, decisions), and open a pull request (never push client facts straight to `main`). Full rule: `CLAUDE.md`. Format: `clients/README.md`.

@@ -37,3 +37,19 @@ The campaign brief Claude writes with the CSM (from the onboarding inputs and wh
 - Never start a campaign. Builds end as DRAFT; the CSM starts it.
 - Keep replies short. Deliver one complete file per request, never partial files.
 - Run `python tests/test_offline.py` (no keys, no credits) after changing any script.
+
+## Client folders and the logging rule (`clients/`)
+
+Client-specific rules live in `clients/<slug>/`, one folder per client (`clients/README.md` explains the format; `clients/_template/` is the starting point for a new client).
+
+**Client logging is OFF in this repo while it is public.** Anything committed here can be read by anyone. Until Wesley makes this repo private, do not save private client facts here (contacts, offers, campaign details, unpublished work, approvals, internal notes, anything a client told us in private). Save them in the client's folder in the matching private specialist repo (`specialist-ai-search` or `specialist-video-editing`) by that repo's logging rule, or hold them and flag them to Wesley. The steps below apply only once this repo is private.
+
+Whenever a team member in Slack gives client-specific info or a special request for this kind of work (a brand guideline, a theme, colors, fonts, an SEO request, a style note, anything that should still hold next time):
+
+1. Save it into that client's folder in this repo, in the file that fits (`brand.md`, `standing-requests.md`, or a file that `INDEX.md` points to). If the client has no folder yet, copy `clients/_template/` to `clients/<slug>/` first and fill in `INDEX.md`.
+2. Append a dated entry to `clients/<slug>/REQUESTS.md`, newest on top: date, who asked (Slack name and channel), what they asked, decisions, links.
+3. Open a pull request with the change: commit it on a new branch (for example `clients/<slug>-<topic>`, message `clients/<slug>: <what changed>`), push that branch, open a pull request against `main`, and post the link. Never push client facts straight to `main`, even with admin rights that could bypass the branch rules.
+
+- Headless runs started by `run-agent.sh` never push: they list new client facts in a `CLIENT-FACTS:` block at the end of the answer, and Dawg saves them by this rule (while this repo is public: in the matching private specialist repo, or held and flagged).
+- Never save passwords, keys or tokens in a client folder; write where they live instead.
+- `clients/<slug>/` holds what lasts across campaigns; `runs/<client>/<campaign>/` stays the per-campaign working folder. Read the client's folder before writing the campaign brief.
