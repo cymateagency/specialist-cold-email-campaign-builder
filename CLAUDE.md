@@ -20,7 +20,8 @@ Shared helpers (HTTP, Airtable keys, run state, signature) are in `lib/common.py
 No key is ever written into this repo, a chat, or a run folder.
 The only local secret is `AIRTABLE_TOKEN` (env var, or saved with `setx` on Windows). `lib/common.py` reads every other key from the Airtable Clients table, matching the `👨‍💻 Business` column exactly:
 - Per client (the client's row): Smartlead API key, and its Octave API key, which runs the template agents. The script checks the key's workspace through the row's `Octave MCP URL` and refuses one from a workspace without the agents.
-- Shared (the row named in `config.json` -> `airtable.cymate_record`, currently `Juan-Test` while testing; the `Cymate` row is kept for internal campaigns): AI Ark key and webhook URL, LeadMagic, Icypeas, MillionVerifier, BounceBan, and an Octave API key used when a client's row has none. Which Airtable column holds each is in `config.json` -> `shared_fields`.
+- Shared (the row named in `config.json` -> `airtable.cymate_record`, currently `Juan-Test` while testing; the `Cymate` row is kept for internal campaigns): AI Ark key and webhook URL, LeadMagic, Icypeas, MillionVerifier, BounceBan, and an Octave API key used when a client's row has none. Which Airtable column holds each is in `config.local.json` -> `airtable.shared_fields`.
+- IDs: this repo is public, so the Airtable base, table and field IDs and the Octave workspace and agent IDs live only in the git-ignored `config.local.json` (copy `config.example.json`, fill in every `XXXX`). `config.json` keeps the shared settings and no IDs. Never put an ID back into a tracked file, a doc or a test; tests use fake IDs.
 
 ## Source of truth for copy
 
@@ -42,13 +43,14 @@ The campaign brief Claude writes with the CSM (from the onboarding inputs and wh
 
 Client-specific rules live in `clients/<slug>/`, one folder per client (`clients/README.md` explains the format; `clients/_template/` is the starting point for a new client).
 
+**Client logging is OFF in this repo while it is public.** Anything committed here can be read by anyone. Until Wesley makes this repo private, do not save private client facts here (contacts, offers, campaign details, unpublished work, approvals, internal notes, anything a client told us in private). Save them in the client's folder in the matching private specialist repo (`specialist-ai-search` or `specialist-video-editing`) by that repo's logging rule, or hold them and flag them to Wesley. The steps below apply only once this repo is private.
+
 Whenever a team member in Slack gives client-specific info or a special request for this kind of work (a brand guideline, a theme, colors, fonts, an SEO request, a style note, anything that should still hold next time):
 
 1. Save it into that client's folder in this repo, in the file that fits (`brand.md`, `standing-requests.md`, or a file that `INDEX.md` points to). If the client has no folder yet, copy `clients/_template/` to `clients/<slug>/` first and fill in `INDEX.md`.
 2. Append a dated entry to `clients/<slug>/REQUESTS.md`, newest on top: date, who asked (Slack name and channel), what they asked, decisions, links.
-3. Commit and push to `main` (for example `git commit -m "clients/<slug>: <what changed>"`). If branch protection refuses the direct push, push a branch, open a pull request, and say so.
+3. Open a pull request with the change: commit it on a new branch (for example `clients/<slug>-<topic>`, message `clients/<slug>: <what changed>`), push that branch, open a pull request against `main`, and post the link. Never push client facts straight to `main`, even with admin rights that could bypass the branch rules.
 
-- Headless runs started by `run-agent.sh` never push: they list new client facts in a `CLIENT-FACTS:` block at the end of the answer, and Dawg saves them by this rule.
+- Headless runs started by `run-agent.sh` never push: they list new client facts in a `CLIENT-FACTS:` block at the end of the answer, and Dawg saves them by this rule (while this repo is public: in the matching private specialist repo, or held and flagged).
 - Never save passwords, keys or tokens in a client folder; write where they live instead.
-- **This repo is public.** Anything committed here can be read by anyone. Until Wesley decides whether to make it private, save only what the client has already made public (for example the colors and fonts on their live site). Keep private client details (contacts, unpublished work, approvals, internal notes) out of this repo and ask Wesley where they go.
 - `clients/<slug>/` holds what lasts across campaigns; `runs/<client>/<campaign>/` stays the per-campaign working folder. Read the client's folder before writing the campaign brief.

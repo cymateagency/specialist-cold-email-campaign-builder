@@ -2,11 +2,12 @@
 
   python lib/check_setup.py [client name]
 
-Checks: Python version, AIRTABLE_TOKEN, every shared key in the Cymate row of the Clients table,
-the Octave template agent OIDs in config.json, and (if a client is given) that client's Smartlead key.
+Checks: Python version, the Airtable and Octave IDs in config.local.json, AIRTABLE_TOKEN, every shared
+key in the Cymate row of the Clients table, the Octave template agent OIDs, and (if a client is given)
+that client's Smartlead key.
 """
 import sys
-from common import CONFIG, tool_key, smartlead_key, octave_key, airtable_token
+from common import CONFIG, LOCAL_CONFIG, missing_ids, tool_key, smartlead_key, octave_key, airtable_token
 
 ok = True
 
@@ -18,6 +19,12 @@ def line(good, label, hint=""):
 
 
 line(sys.version_info >= (3, 10), f"Python {sys.version.split()[0]}", "install Python 3.10 or newer")
+miss = missing_ids()
+line(LOCAL_CONFIG.is_file() and not miss, f"{LOCAL_CONFIG.name} has the Airtable and Octave IDs",
+     ("copy config.example.json to config.local.json and fill in the IDs (ask Wesley or Jairo)" if not LOCAL_CONFIG.is_file()
+      else f"fill in {', '.join(miss)}"))
+if miss:
+    sys.exit(1)
 has_token = bool(airtable_token())  # env var, or the value saved with setx on Windows
 line(has_token, "AIRTABLE_TOKEN is set", 'run: setx AIRTABLE_TOKEN "pat..." then open a NEW terminal')
 if not has_token:
@@ -44,7 +51,7 @@ for name, field in CONFIG["airtable"]["shared_fields"].items():
 probe(f"Octave key (from {client + ' row, else ' if client else ''}{cy} row, Cymate workspace)",
       lambda: octave_key(client), "")
 for fw, oid in CONFIG["octave_template_agents"].items():
-    line(oid.startswith("ca_"), f"Octave agent {fw}: {oid}", "set the agent OID in config.json")
+    line(oid.startswith("ca_"), f"Octave agent {fw}: {oid}", "set the agent OID in config.local.json")
 if client:
     probe(f"Smartlead key for '{client}'", lambda: smartlead_key(client), "")
 print("\nReady." if ok else "\nFix the MISS lines above, then run this again.")

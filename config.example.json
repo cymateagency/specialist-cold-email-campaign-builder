@@ -1,0 +1,30 @@
+{
+  "_note": "Copy this file to config.local.json (git-ignored) and replace every XXXX value with the real ID. This repo is public, so the Airtable and Octave IDs live only in config.local.json. lib/common.py merges config.json, this file and config.local.json.",
+  "airtable": {
+    "base": "XXXX Airtable base id (app...)",
+    "clients_table": "XXXX Clients table id (tbl...)",
+    "client_name_field": "XXXX field id of the Business column (fld...)",
+    "client_fields": {
+      "smartlead": "XXXX field id (fld...) of the client's smartlead column",
+      "octave": "XXXX field id (fld...) of the client's octave column",
+      "octave_mcp_url": "XXXX field id (fld...) of the client's octave_mcp_url column"
+    },
+    "shared_fields": {
+      "octave": "XXXX field id (fld...) of the shared octave column",
+      "aiark": "XXXX field id (fld...) of the shared aiark column",
+      "aiark_webhook": "XXXX field id (fld...) of the shared aiark_webhook column",
+      "leadmagic": "XXXX field id (fld...) of the shared leadmagic column",
+      "icypeas": "XXXX field id (fld...) of the shared icypeas column",
+      "millionverifier": "XXXX field id (fld...) of the shared millionverifier column",
+      "bounceban": "XXXX field id (fld...) of the shared bounceban column"
+    }
+  },
+  "octave_workspace": "XXXX Cymate Octave workspace id (wa_...)",
+  "octave_template_agents": {
+    "TFKD": "XXXX Octave agent id (ca_...)",
+    "STANDARD_GO_TO": "XXXX Octave agent id (ca_...)",
+    "TWO_SENTENCE_PAIN": "XXXX Octave agent id (ca_...)",
+    "POKE_THE_BEAR": "XXXX Octave agent id (ca_...)",
+    "TALKING_TO_OTHER_FOLKS": "XXXX Octave agent id (ca_...)"
+  }
+}

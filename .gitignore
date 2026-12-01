@@ -4,3 +4,5 @@ runs/*
 __pycache__/
 *.pyc
 .env
+# Airtable and Octave IDs (this repo is public): real values only in config.local.json, see config.example.json
+config.local.json

@@ -22,7 +22,7 @@ Other files are fine when `INDEX.md` lists them (for example a status file or a 
 
 ## How to add or update
 - New client: copy `clients/_template/` to `clients/<slug>/`, replace every `<...>`, and list each file in `INDEX.md`.
-- Every new client fact or special request from the team: follow the logging rule in this repo's `CLAUDE.md` (save it here, add a dated entry to `REQUESTS.md`, commit and push).
+- Every new client fact or special request from the team: follow the logging rule in this repo's `CLAUDE.md`. While this repo is public, client logging is OFF (see below). Once it is private: save it here, add a dated entry to `REQUESTS.md`, and open a pull request (never push client facts straight to `main`).
 - Facts carry a date and a source. Unknown = TBD. Never invent. A changed fact gets marked SUPERSEDED, not deleted.
 - No passwords, keys or tokens here, ever. Write where a credential lives instead.
 
@@ -35,4 +35,5 @@ Other files are fine when `INDEX.md` lists them (for example a status file or a 
 These folders replace the shared client brain (`cymate-brains`, now `internal-brains`), retired on Nov 30, 2026. Its history stays in that repo's git log.
 
 ## This repo is public
-- **This repo is public.** Anything committed here can be read by anyone. Until Wesley decides whether to make it private, save only what the client has already made public (for example the colors and fonts on their live site). Keep private client details (contacts, unpublished work, approvals, internal notes) out of this repo and ask Wesley where they go.
+- **Client logging is OFF in this repo while it is public.** Anything committed here can be read by anyone. Until Wesley makes this repo private, do not save private client facts here (contacts, offers, campaign details, unpublished work, approvals, internal notes, anything a client told us in private). Save them in the client's folder in the matching private specialist repo (`specialist-ai-search` or `specialist-video-editing`) by that repo's logging rule, or hold them and flag them to Wesley.
+- The Airtable and Octave IDs are not in git either: they live in the git-ignored `config.local.json` (see `config.example.json`).

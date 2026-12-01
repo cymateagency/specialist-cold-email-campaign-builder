@@ -10,7 +10,7 @@ Reads <run_dir>/campaign_spec.json:
   {"brief": "<campaign brief text>",
    "slots": {"LONG": {"framework": "STANDARD_GO_TO", "fallback_subject": "...", "fallback_body": "..."}, "MEDIUM": {...}, ...},
    "segment_field": "segment"}            # optional: lead field passed as "Segment: <value>" (aiark_pull.py sets "segment")
-Template agents (one per framework, reused across clients) are in config.json -> octave_template_agents.
+Template agents (one per framework, reused across clients) are in config.local.json -> octave_template_agents (git-ignored, see config.example.json).
 Stops before spending if a slot's agent OID is missing, or a fallback is still the "..." placeholder.
 Each agent returns JSON: {"subject", "body", "ps", "confidence": "high"|"low", "fact_used", "source_url"}.
 "ps" is only used by frameworks with a P.S. (Standard Go-To); it is placed after the sign-off.
@@ -215,13 +215,13 @@ def check_spec(spec, leads):
         problems.append("brief must start with 'CLIENT: <name> - <what the company is>' (the agents refuse to write without it)")
     for slot, cfg in spec["slots"].items():
         agent = CONFIG["octave_template_agents"].get(cfg.get("framework"), "")
-        if not agent or agent.startswith("TODO"):
-            problems.append(f"{slot}: no Octave agent OID for framework '{cfg.get('framework')}' in config.json")
+        if not agent or agent.startswith("TODO") or "XXXX" in agent:
+            problems.append(f"{slot}: no Octave agent OID for framework '{cfg.get('framework')}' in config.local.json")
         for k in ("fallback_subject", "fallback_body"):
             if not (cfg.get(k) or "").strip() or cfg.get(k, "").strip() == "...":
                 problems.append(f"{slot}: {k} is empty or still the '...' placeholder")
     if problems:
-        sys.exit("campaign_spec.json / config.json not ready:\n  " + "\n  ".join(problems))
+        sys.exit("campaign_spec.json / config.local.json not ready:\n  " + "\n  ".join(problems))
     field = spec.get("segment_field", "segment")
     missing = sum(1 for l in leads if not l.get(field))
     if "SEGMENTS:" in spec.get("brief", "") and missing:

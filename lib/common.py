@@ -10,7 +10,52 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+# This repo is public, so the Airtable and Octave IDs are not in git. config.json holds the shared
+# settings, config.example.json the shape of the IDs (placeholders that contain XXXX), and the
+# git-ignored config.local.json the real IDs. CAMPAIGN_BUILDER_CONFIG can point at another local file.
+LOCAL_CONFIG = Path(os.environ.get("CAMPAIGN_BUILDER_CONFIG") or ROOT / "config.local.json")
+PLACEHOLDER = "XXXX"
+
+
+def _merge(base, over):
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def load_config(root=ROOT, local=None):
+    """config.example.json, then config.json, then the local file (if it exists) on top."""
+    read = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))
+    cfg = _merge(read(Path(root) / "config.example.json"), read(Path(root) / "config.json"))
+    local = Path(local) if local else LOCAL_CONFIG
+    return _merge(cfg, read(local)) if local.is_file() else cfg
+
+
+def missing_ids(cfg=None):
+    """Dotted paths of the IDs that are still placeholders (keys starting with _ are notes)."""
+    out = []
+    def walk(v, path):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if not k.startswith("_"):
+                    walk(x, f"{path}.{k}" if path else k)
+        elif isinstance(v, str) and PLACEHOLDER in v:
+            out.append(path)
+    walk(CONFIG if cfg is None else cfg, "")
+    return out
+
+
+def need_ids(*prefixes):
+    """Stop with a clear message when an ID this step needs is still a placeholder."""
+    miss = [p for p in missing_ids() if not prefixes or p.startswith(prefixes)]
+    if miss:
+        sys.exit(f"Missing IDs: {', '.join(miss)}. This repo is public, so the Airtable and Octave IDs live only in "
+                 f"{LOCAL_CONFIG.name} (git-ignored): copy config.example.json to config.local.json and fill in the "
+                 "real IDs (ask Wesley or Jairo for them).")
+
+
+CONFIG = load_config()
 _KEYS = {}
 
 
@@ -70,6 +115,7 @@ def airtable_token():
 
 
 def _airtable(path, params=None):
+    need_ids("airtable.base", "airtable.clients_table", "airtable.client_name_field")
     tok = airtable_token()
     if not tok:
         sys.exit("Set AIRTABLE_TOKEN (Airtable personal access token) in your environment.")
@@ -126,6 +172,8 @@ def _record_fields(rec_id):
 
 
 def _field(record_name, field, label):
+    if PLACEHOLDER in str(field):
+        need_ids("airtable.")
     val = _record_fields(_client_record_id(record_name)).get(field)
     if isinstance(val, list):  # lookup fields come back as lists
         val = next((x for x in val if x), None)
@@ -144,7 +192,7 @@ def tool_key(name):
 
 
 def optional_tool_key(name):
-    """Like tool_key, but None when config.json maps the key to no field (null)."""
+    """Like tool_key, but None when the config maps the key to no field (null)."""
     return tool_key(name) if CONFIG["airtable"]["shared_fields"].get(name) else None
 
 
@@ -177,6 +225,7 @@ def octave_key(client=None):
     ck = f"octave_for:{(client or '').strip().lower()}"
     if ck in _KEYS:
         return _KEYS[ck]
+    need_ids("octave_workspace")
     want = CONFIG["octave_workspace"]
     key = None
     if client:
@@ -234,11 +283,11 @@ def set_stage(d, stage, **info):
 
 
 # ---- email signature (Cymate format, as in the live client campaigns) ----
-NO_LINK_DOT = "․"  # one dot leader: looks like "." but email clients don't turn clear-tech.com into a link
+NO_LINK_DOT = "․"  # one dot leader: looks like "." but email clients don't turn example.com into a link
 
 
 def signature_parts(spec):
-    """campaign_spec.json "signature": {"closers": [...], "titles": [...], "website": "clear-tech.com"}."""
+    """campaign_spec.json "signature": {"closers": [...], "titles": [...], "website": "example.com"}."""
     sig = spec.get("signature") or {}
     closers = [c for c in sig.get("closers") or [] if c.strip()]
     titles = [t for t in sig.get("titles") or [] if t.strip()]
@@ -246,7 +295,7 @@ def signature_parts(spec):
     missing = [k for k, v in (("closers", closers), ("titles", titles), ("website", website)) if not v]
     if missing:
         sys.exit(f'campaign_spec.json "signature" is missing {missing}. Example: {{"closers": ["Appreciate it", "Best regards", "Thanks"], '
-                 '"titles": ["Client Partner"], "website": "clear-tech.com"}')
+                 '"titles": ["Client Partner"], "website": "example.com"}')
     return closers, titles, website
 
 

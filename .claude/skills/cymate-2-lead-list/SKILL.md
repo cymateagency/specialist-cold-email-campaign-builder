@@ -21,7 +21,7 @@ All scripts are in `stages/2-lead-list/`. `R` below is the run folder.
 **Gate: the CSM approves the list and the number of contacts to pull.** Yield is ~35 to 45% after cleaning and verification, so pull ~2.5x the leads needed.
 
 ## 2. Pull
-`python stages/2-lead-list/aiark_pull.py export R --max N`. AI Ark requires a webhook URL (Airtable, see `config.json`); the script polls and downloads itself. Running `export` again resumes instead of paying twice.
+`python stages/2-lead-list/aiark_pull.py export R --max N`. AI Ark requires a webhook URL (Airtable, see `config.local.json`); the script polls and downloads itself. Running `export` again resumes instead of paying twice.
 
 ## 3. Clean
 `python stages/2-lead-list/smartlead_export.py "<client>" R` then

@@ -15,17 +15,51 @@ def check(c, msg):
     print(("ok  " if c else "FAIL") + " " + msg)
     if not c: fails.append(msg)
 
+# --- config: shared settings in config.json, ID placeholders in config.example.json, real IDs only in the
+# git-ignored config.local.json (this repo is public). The tests never need the real IDs.
+cfg_tmp = tmp / "cfg"; cfg_tmp.mkdir()
+for f in ("config.json", "config.example.json"):
+    shutil.copy(ROOT / f, cfg_tmp / f)
+bare = common.load_config(cfg_tmp, cfg_tmp / "config.local.json")
+check("airtable.base" in common.missing_ids(bare) and "octave_template_agents.TFKD" in common.missing_ids(bare)
+      and bare["held_gateways"] and bare["airtable"]["cymate_record"], "without config.local.json every ID is a placeholder, shared settings load")
+example = json.loads((ROOT / "config.example.json").read_text(encoding="utf-8"))
+def fill(v, path=""):
+    return {k: (x if k.startswith("_") else fill(x, f"{path}.{k}")) for k, x in v.items()} if isinstance(v, dict) else f"id-{path}"
+(cfg_tmp / "config.local.json").write_text(json.dumps(fill(example)), encoding="utf-8")
+full = common.load_config(cfg_tmp, cfg_tmp / "config.local.json")
+check(not common.missing_ids(full) and full["airtable"]["base"] == "id-.airtable.base" and full["slot_names"] == bare["slot_names"],
+      "config.local.json fills every ID and keeps the shared settings")
+tracked = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+check("base" not in tracked["airtable"] and "octave_template_agents" not in tracked and "octave_workspace" not in tracked,
+      "config.json (tracked, public) holds no Airtable or Octave IDs")
+if common.LOCAL_CONFIG.is_file():
+    check(not common.missing_ids(), f"{common.LOCAL_CONFIG.name} on this machine fills every ID")
+saved_cfg = json.loads(json.dumps(common.CONFIG))
+common.CONFIG.clear(); common.CONFIG.update(bare)
+try:
+    common._airtable("x"); check(False, "missing IDs should stop")
+except SystemExit as e:
+    check("Missing IDs" in str(e) and "airtable.base" in str(e) and "config.local.json" in str(e), "a missing ID stops with a clear message")
+common.CONFIG.clear(); common.CONFIG.update(saved_cfg)
+common.CONFIG["airtable"].update({"base": "appTest", "clients_table": "tblTest", "client_name_field": "fldBusinessTest",
+    "client_fields": {"smartlead": "fldSmartleadTest", "octave": "fldOctaveKeyTest", "octave_mcp_url": "fldOctaveMcpTest"}})
+common.CONFIG["airtable"]["shared_fields"] = {"octave": "fldOctaveKeyTest", "aiark": "fldAiArkTest", "aiark_webhook": "fldAiArkHookTest",
+    "leadmagic": "fldLeadMagicTest", "icypeas": "fldIcypeasTest", "millionverifier": "fldMvTest", "bounceban": "fldBounceBanTest"}
+common.CONFIG["octave_workspace"] = "wa_test_cymate"
+common.CONFIG["octave_template_agents"] = {k: f"ca_test_{k.lower()}" for k in common.CONFIG["octave_template_agents"]}
+
 # --- Airtable lookup: shared keys from the Cymate row, Smartlead from the client row, exact Business match
-ROWS = {"recC": {"fldZk1XJa6aGNr2KY": "Cymate", "fldoRVFOrzVVyWeXf": "oct-key", "AI Ark API Key": "ark-key"},
-        "recA": {"fldZk1XJa6aGNr2KY": "Acme", "fld0DPqzJj7tQcYnC": "sl-acme"},
-        "recB": {"fldZk1XJa6aGNr2KY": "Acme Labs", "fld0DPqzJj7tQcYnC": "sl-labs"},
-        "recD": {"fldZk1XJa6aGNr2KY": "Dup"}, "recE": {"fldZk1XJa6aGNr2KY": "dup"}}
+ROWS = {"recC": {"fldBusinessTest": "Cymate", "fldOctaveKeyTest": "oct-key", "AI Ark API Key": "ark-key"},
+        "recA": {"fldBusinessTest": "Acme", "fldSmartleadTest": "sl-acme"},
+        "recB": {"fldBusinessTest": "Acme Labs", "fldSmartleadTest": "sl-labs"},
+        "recD": {"fldBusinessTest": "Dup"}, "recE": {"fldBusinessTest": "dup"}}
 def fake_at(path, params=None):
     rid = path.rsplit("/", 1)[-1]
     if rid.startswith("rec"):
         return {"fields": ROWS[rid]}
-    assert params["fields[]"] == "fldZk1XJa6aGNr2KY"
-    return {"records": [{"id": k, "fields": {"fldZk1XJa6aGNr2KY": v["fldZk1XJa6aGNr2KY"]}} for k, v in ROWS.items()]}
+    assert params["fields[]"] == "fldBusinessTest"
+    return {"records": [{"id": k, "fields": {"fldBusinessTest": v["fldBusinessTest"]}} for k, v in ROWS.items()]}
 real_at = common._airtable
 real_at_cfg = json.loads(json.dumps(common.CONFIG["airtable"]))
 common.CONFIG["airtable"]["cymate_record"] = "Cymate"
@@ -45,20 +79,21 @@ try:
     common.smartlead_key("Acm"); check(False, "unknown should stop")
 except SystemExit as e:
     check("Close matches" in str(e), "unknown client lists close matches")
-CY_URL = "https://mcp.octavehq.com/mcp?ctx=eyJvcmdhbml6YXRpb25fc2x1ZyI6ImN5bWF0ZSIsIndvcmtzcGFjZV9vX2lkIjoid2FfdHl1N0FEVVA0NkxKR3k1ZnUyR2ZBIn0%3D"
-import base64
+import base64, urllib.parse
+CY_URL = "https://mcp.octavehq.com/mcp?ctx=" + urllib.parse.quote(base64.urlsafe_b64encode(
+    b'{"organization_slug":"cymate","workspace_o_id":"wa_test_cymate"}').decode())
 OTHER_URL = "https://mcp.octavehq.com/mcp?ctx=" + base64.urlsafe_b64encode(b'{"workspace_o_id":"wa_other"}').decode()
-ROWS["recA"].update({"fldoRVFOrzVVyWeXf": "acme-oct", "fldEjSsHO7q54U0bi": CY_URL})
-ROWS["recB"].update({"fldoRVFOrzVVyWeXf": "labs-oct", "fldEjSsHO7q54U0bi": OTHER_URL})
+ROWS["recA"].update({"fldOctaveKeyTest": "acme-oct", "fldOctaveMcpTest": CY_URL})
+ROWS["recB"].update({"fldOctaveKeyTest": "labs-oct", "fldOctaveMcpTest": OTHER_URL})
 common._KEYS.clear(); common._RECORDS.clear()
-check(common.octave_workspace(CY_URL) == "wa_tyu7ADUP46LJGy5fu2GfA", "reads the workspace id from an Octave MCP URL")
+check(common.octave_workspace(CY_URL) == "wa_test_cymate", "reads the workspace id from an Octave MCP URL")
 check(common.octave_key("Acme") == "acme-oct", "client's own Octave key used when it is in the Cymate workspace")
 check(common.octave_key("Dup") if False else common.octave_key(None) == "oct-key", "no client: Cymate row key")
 try:
     common.octave_key("Acme Labs"); check(False, "other workspace should stop")
 except SystemExit as e:
     check("wa_other" in str(e), "client key from another Octave workspace is refused")
-ROWS["recA"].pop("fldoRVFOrzVVyWeXf"); common._KEYS.clear(); common._RECORDS.clear()
+ROWS["recA"].pop("fldOctaveKeyTest"); common._KEYS.clear(); common._RECORDS.clear()
 check(common.octave_key("Acme") == "oct-key", "client without its own Octave key falls back to the Cymate row")
 common.CONFIG["airtable"]["shared_fields"]["aiark_webhook"] = None
 check(common.optional_tool_key("aiark_webhook") is None, "optional_tool_key returns None for an unmapped key")
@@ -141,7 +176,7 @@ check(list(spec["slots"]) == ["MEDIUM"], "example spec uses one framework")
 spec["slots"] = {k: {"framework": fw, "fallback_subject": "...", "fallback_body": "..."} for k, fw in
                  (("LONG", "STANDARD_GO_TO"), ("MEDIUM", "TFKD"), ("SHORT", "TWO_SENTENCE_PAIN"), ("SHORT_B", "POKE_THE_BEAR"))}
 (d / "campaign_spec.json").write_text(json.dumps(spec), encoding="utf-8")
-check(O.CONFIG["octave_template_agents"]["TFKD"].startswith("ca_"), "config has the real agent OIDs")
+check(set(O.CONFIG["octave_template_agents"]) >= {"TFKD", "STANDARD_GO_TO", "TWO_SENTENCE_PAIN", "POKE_THE_BEAR"}, "config has an agent per framework")
 O.CONFIG["octave_template_agents"]["TFKD"] = "TODO_AGENT_OID"
 spec["brief"] = "no client line"
 (d / "campaign_spec.json").write_text(json.dumps(spec), encoding="utf-8")
