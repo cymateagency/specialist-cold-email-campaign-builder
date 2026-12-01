@@ -7,7 +7,7 @@
 
 ## Files in this folder
 - `brand.md`: brand guidelines (colors, fonts, logo, tone, do and don't)
-- `requests.md`: standing preferences and special requests for cold email campaigns
+- `standing-requests.md`: standing preferences and special requests for cold email campaigns
 - `REQUESTS.md`: request log, newest first
 - `examples/`: approved examples and assets (`examples/README.md` lists them)
 

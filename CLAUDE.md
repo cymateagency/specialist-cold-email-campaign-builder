@@ -44,7 +44,7 @@ Client-specific rules live in `clients/<slug>/`, one folder per client (`clients
 
 Whenever a team member in Slack gives client-specific info or a special request for this kind of work (a brand guideline, a theme, colors, fonts, an SEO request, a style note, anything that should still hold next time):
 
-1. Save it into that client's folder in this repo, in the file that fits (`brand.md`, `requests.md`, or a file that `INDEX.md` points to). If the client has no folder yet, copy `clients/_template/` to `clients/<slug>/` first and fill in `INDEX.md`.
+1. Save it into that client's folder in this repo, in the file that fits (`brand.md`, `standing-requests.md`, or a file that `INDEX.md` points to). If the client has no folder yet, copy `clients/_template/` to `clients/<slug>/` first and fill in `INDEX.md`.
 2. Append a dated entry to `clients/<slug>/REQUESTS.md`, newest on top: date, who asked (Slack name and channel), what they asked, decisions, links.
 3. Commit and push to `main` (for example `git commit -m "clients/<slug>: <what changed>"`). If branch protection refuses the direct push, push a branch, open a pull request, and say so.
 
