@@ -1,5 +1,7 @@
 # Cymate GTM Pipeline (Claude Code)
 
+GitHub: `cymateagency/specialist-cold-email-campaign-builder` (renamed from `campaignBuilder` on Nov 30, 2026; the cold email campaign builder specialist).
+
 From client onboarding to a draft Smartlead campaign, without Clay, in four stages that can each be run and changed on their own.
 
 | Stage | What it does | Ask Claude |
@@ -13,7 +15,7 @@ Or "build a campaign for Clear-Tech" to go through all four. Claude stops at eve
 
 ## Setup (once per machine)
 
-1. Install Claude Code, clone this repo and open it: `git clone https://github.com/cymateagency/campaignBuilder.git`, then `cd campaignBuilder` and `claude`
+1. Install Claude Code, clone this repo and open it: `git clone https://github.com/cymateagency/specialist-cold-email-campaign-builder.git`, then `cd specialist-cold-email-campaign-builder` and `claude`
 2. Python 3.10+ (standard library only). Commands use `python`; on macOS/Linux use `python3` if `python` is missing. On Windows `python3` opens the Microsoft Store: use `python`.
 3. Airtable token with `data.records:read` on the Cymate base. Every other key is read from Airtable.
    - Windows (PowerShell, once): `setx AIRTABLE_TOKEN "pat..."`, then restart the terminal and Claude Code.
@@ -43,9 +45,16 @@ stages/4-campaign/              export_for_builder.py (inputs for the campaign-b
 .claude/skills/                 one skill per stage + campaign-pipeline (all stages)
 tests/test_offline.py           whole-pipeline simulation
 runs/                           per-campaign working files (git-ignored: contacts and copy stay local)
+clients/                        one folder per client: brand, standing requests, request log, approved examples (clients/README.md)
 ```
 
 ## Working on it together (GitHub)
 
 `runs/`, `.cache/` and any `.env` are git-ignored, so no contact data or keys go to GitHub.
 Pull before you start (`git pull`), commit small changes per stage with a message that names the stage (`copy: ...`), push, and run the offline test before pushing.
+
+## Client folders and the logging rule
+
+When a team member in Slack gives client-specific info or a special request (brand, tone, offers to avoid, list rules), save it in `clients/<slug>/` (copy `clients/_template/` for a new client), add a dated entry to `clients/<slug>/REQUESTS.md` (who asked, where, what, decisions) and commit and push to `main`. Full rule: `CLAUDE.md`. Format: `clients/README.md`.
+
+- **This repo is public.** Anything committed here can be read by anyone. Until Wesley decides whether to make it private, save only what the client has already made public (for example the colors and fonts on their live site). Keep private client details (contacts, unpublished work, approvals, internal notes) out of this repo and ask Wesley where they go.
