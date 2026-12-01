@@ -38,15 +38,15 @@ Plain text. No hyphens or dashes (open question: TFKD and Talking To Other Folks
 
 ## Template agents (Octave)
 
-One CONTENT agent per framework, built once (Nov 2026) in the **Cymate** Octave workspace and reused for every client. Agent OIDs live in `config.local.json` (git-ignored because this repo is public; `config.example.json` shows the shape). Nobody copies or edits them per client.
+One CONTENT agent per framework, built once (Nov 2026) in the **Cymate** Octave workspace and reused for every client. Agent OIDs live in `config.json`. Nobody copies or edits them per client.
 
-| Framework key | Octave agent | Slot |
-|---|---|---|
-| `STANDARD_GO_TO` | Cymate Template - Standard Go-To (LONG) | LONG |
-| `TFKD` | Cymate Template - TFKD (MEDIUM) | MEDIUM |
-| `TALKING_TO_OTHER_FOLKS` | Cymate Template - Talking To Other Folks (MEDIUM) | MEDIUM |
-| `TWO_SENTENCE_PAIN` | Cymate Template - 2 Sentence Pain Focus (SHORT) | SHORT |
-| `POKE_THE_BEAR` | Cymate Template - Poke The Bear (SHORT_B) | SHORT_B |
+| Framework key | Octave agent | Slot | OID |
+|---|---|---|---|
+| `STANDARD_GO_TO` | Cymate Template - Standard Go-To (LONG) | LONG | `ca_VahcGJxKyAEZQ37RjwHkl` |
+| `TFKD` | Cymate Template - TFKD (MEDIUM) | MEDIUM | `ca_gdXH5Mfu6Lk8Fwhqg5Dcb` |
+| `TALKING_TO_OTHER_FOLKS` | Cymate Template - Talking To Other Folks (MEDIUM) | MEDIUM | `ca_z3bfT8kesDMJ3G5wG9FaK` |
+| `TWO_SENTENCE_PAIN` | Cymate Template - 2 Sentence Pain Focus (SHORT) | SHORT | `ca_2dw0tziNgfowvykuLgUVX` |
+| `POKE_THE_BEAR` | Cymate Template - Poke The Bear (SHORT_B) | SHORT_B | `ca_8vCSaYuWQSZj5WSX9gbC1` |
 
 Lessons from the first live client test (Nov 2026), now in the TFKD agent and to copy into the others when they are used: start the body with the literal `Hey {{first_name}},` and never write a person's name (agents picked up names from their research); never state the prospect has the pain unless the fact shows it; the company must be the one at the lead's domain (a same-name company abroad was used); the fact must match the segment's facts that count; every sentence under 25 words. `octave_copy.py` also rewrites the greeting to the lead's real first name and runs free QA checks (see its docstring).
 

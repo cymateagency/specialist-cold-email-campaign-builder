@@ -20,8 +20,7 @@ Shared helpers (HTTP, Airtable keys, run state, signature) are in `lib/common.py
 No key is ever written into this repo, a chat, or a run folder.
 The only local secret is `AIRTABLE_TOKEN` (env var, or saved with `setx` on Windows). `lib/common.py` reads every other key from the Airtable Clients table, matching the `👨‍💻 Business` column exactly:
 - Per client (the client's row): Smartlead API key, and its Octave API key, which runs the template agents. The script checks the key's workspace through the row's `Octave MCP URL` and refuses one from a workspace without the agents.
-- Shared (the row named in `config.json` -> `airtable.cymate_record`, currently `Juan-Test` while testing; the `Cymate` row is kept for internal campaigns): AI Ark key and webhook URL, LeadMagic, Icypeas, MillionVerifier, BounceBan, and an Octave API key used when a client's row has none. Which Airtable column holds each is in `config.local.json` -> `airtable.shared_fields`.
-- IDs: this repo is public, so the Airtable base, table and field IDs and the Octave workspace and agent IDs live only in the git-ignored `config.local.json` (copy `config.example.json`, fill in every `XXXX`). `config.json` keeps the shared settings and no IDs. Never put an ID back into a tracked file, a doc or a test; tests use fake IDs.
+- Shared (the row named in `config.json` -> `airtable.cymate_record`, currently `Juan-Test` while testing; the `Cymate` row is kept for internal campaigns): AI Ark key and webhook URL, LeadMagic, Icypeas, MillionVerifier, BounceBan, and an Octave API key used when a client's row has none. Which Airtable column holds each is in `config.json` -> `shared_fields`.
 
 ## Source of truth for copy
 

@@ -90,7 +90,7 @@ def export(d, max_n=None, force=False):
     body.update({"page": 0, "size": n})
     hook = optional_tool_key("aiark_webhook")  # AI Ark requires it (400 "webhook is required"); we still poll ourselves
     if not hook:
-        sys.exit("AI Ark requires a webhook URL for exports. Set airtable.shared_fields.aiark_webhook in config.local.json "
+        sys.exit("AI Ark requires a webhook URL for exports. Set airtable.shared_fields.aiark_webhook in config.json "
                  "to the Airtable column that holds it, and fill it in.")
     body["webhook"] = hook
     st, js = http("POST", f"{BASE}/people/export", body, H())

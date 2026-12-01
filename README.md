@@ -20,12 +20,11 @@ Or "build a campaign for Acme" to go through all four. Claude stops at every gat
 3. Airtable token with `data.records:read` on the Cymate base. Every other key is read from Airtable.
    - Windows (PowerShell, once): `setx AIRTABLE_TOKEN "pat..."`, then restart the terminal and Claude Code.
    - macOS/Linux: `export AIRTABLE_TOKEN=pat...` in your shell profile.
-4. Airtable and Octave IDs: copy `config.example.json` to `config.local.json` and replace every `XXXX` value with the real ID (ask Wesley or Jairo). `config.local.json` is git-ignored: this repo is public, so the base, table, field, workspace and agent IDs stay out of git. `lib/common.py` merges `config.example.json`, `config.json` (the shared settings) and `config.local.json`; set `CAMPAIGN_BUILDER_CONFIG` to use a local file somewhere else. A step that needs a missing ID stops and names it.
-5. Check: `python lib/check_setup.py "<a client name>"` should end with `Ready.` (it never prints keys).
-6. Optional: connect the AI Ark, Octave, Airtable and Fathom MCP servers in Claude Code (catalog lookups, agent edits, call transcripts).
-7. Stage 4 uses the `campaign-builder` skill from the Cymate Claude org (Node 18+ for its scripts).
+4. Check: `python lib/check_setup.py "<a client name>"` should end with `Ready.` (it never prints keys).
+5. Optional: connect the AI Ark, Octave, Airtable and Fathom MCP servers in Claude Code (catalog lookups, agent edits, call transcripts).
+6. Stage 4 uses the `campaign-builder` skill from the Cymate Claude org (Node 18+ for its scripts).
 
-Where the keys live (Airtable Clients table): each client's row has its `🗝️ Smartlead API key` and `Octave API Key`; the shared keys (AI Ark, LeadMagic, Icypeas, MillionVerifier, BounceBan, AI Ark webhook) are on the row named in `config.json` -> `airtable.cymate_record`, in the columns listed under `shared_fields` in `config.local.json`.
+Where the keys live (Airtable Clients table): each client's row has its `🗝️ Smartlead API key` and `Octave API Key`; the shared keys (AI Ark, LeadMagic, Icypeas, MillionVerifier, BounceBan, AI Ark webhook) are on the row named in `config.json` -> `airtable.cymate_record`, in the columns listed under `shared_fields`.
 
 ## Changing one stage
 
@@ -37,9 +36,7 @@ After any change: `python tests/test_offline.py` (simulates every stage with fak
 
 ```
 CLAUDE.md                       rules Claude always follows
-config.json                     shared settings: test row name, slot names, held gateways (no secrets, no IDs)
-config.example.json             shape of the Airtable and Octave IDs (placeholders)
-config.local.json               the real IDs (git-ignored, one copy per machine)
+config.json                     Airtable fields, Octave agent ids, gateways (no secrets)
 lib/                            common.py (HTTP, Airtable keys, run state, signature), check_setup.py
 stages/1-onboarding/            client context template
 stages/2-lead-list/             AI Ark payload + pull, Smartlead export, clean, email waterfall, tests
@@ -53,7 +50,7 @@ clients/                        one folder per client: brand, standing requests,
 
 ## Working on it together (GitHub)
 
-`runs/`, `.cache/`, `config.local.json` and any `.env` are git-ignored, so no contact data, keys or IDs go to GitHub.
+`runs/`, `.cache/` and any `.env` are git-ignored, so no contact data or keys go to GitHub.
 Pull before you start (`git pull`), commit small changes per stage with a message that names the stage (`copy: ...`), push, and run the offline test before pushing.
 
 ## Client folders and the logging rule

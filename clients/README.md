@@ -36,4 +36,3 @@ These folders replace the shared client brain (`cymate-brains`, now `internal-br
 
 ## This repo is public
 - **Client logging is OFF in this repo while it is public.** Anything committed here can be read by anyone. Until Wesley makes this repo private, do not save private client facts here (contacts, offers, campaign details, unpublished work, approvals, internal notes, anything a client told us in private). Save them in the client's folder in the matching private specialist repo (`specialist-ai-search` or `specialist-video-editing`) by that repo's logging rule, or hold them and flag them to Wesley.
-- The Airtable and Octave IDs are not in git either: they live in the git-ignored `config.local.json` (see `config.example.json`).
